@@ -51,7 +51,25 @@ function renderProfile() {
   }
 
   const summaryEl = document.getElementById('profile-summary');
-  if (summaryEl) summaryEl.textContent = profile.summary;
+  if (summaryEl) {
+    summaryEl.textContent = profile.summary;
+    if (profile.summaryContinuation) {
+      const { prefix, linkLabel, linkHref, suffix } = profile.summaryContinuation;
+      if (prefix) summaryEl.append(prefix);
+      if (linkLabel && isValidUrl(linkHref)) {
+        const a = el(
+          'a',
+          'ink-primary underline decoration-current/40 underline-offset-4 transition-colors hover:decoration-current',
+          linkLabel
+        );
+        a.href = linkHref;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        summaryEl.append(a);
+      }
+      if (suffix) summaryEl.append(suffix);
+    }
+  }
 
   // Header social glass icon buttons
   const socialLinksEl = document.getElementById('social-links');
@@ -83,7 +101,8 @@ function renderProfile() {
       const title = el('h3', 'text-[15px] font-semibold leading-snug');
       title.append(item.role, el('span', 'surface-subtext font-normal', ` · ${item.company}`));
 
-      const meta = el('p', 'surface-subtext shrink-0 font-mono text-xs', `${item.period} · ${item.location}`);
+      const metaText = item.location ? `${item.period} · ${item.location}` : item.period;
+      const meta = el('p', 'surface-subtext shrink-0 font-mono text-xs', metaText);
       header.append(title, meta);
 
       const ul = el('ul', 'surface-subtext mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed');
